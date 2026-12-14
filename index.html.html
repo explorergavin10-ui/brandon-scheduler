@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brandon High | Course Searcher & PowerSchool Pre-Scheduler</title>
+  <style>
+    :root { --primary:#8b0000; --primary-dark:#5f0000; --bg:#f4f6f9; --card:#fff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb; --green:#15803d; --amber:#b45309; --red:#b91c1c; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:3rem; }
+    header { background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; padding:1.4rem 2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+    header h1 { margin:0 0 0.2rem 0; font-size:1.5rem; }
+    header p { margin:0; opacity:0.9; font-size:0.9rem; }
+    .container { max-width:1320px; margin:1.5rem auto; padding:0 1rem; display:grid; grid-template-columns:2fr 1fr; gap:1.5rem; }
+    .full-width { max-width:1320px; margin:0 auto 1.5rem auto; padding:0 1rem; }
+    @media (max-width:900px) { .container { grid-template-columns:1fr; } }
+    .panel { background:var(--card); border-radius:12px; padding:1.25rem; border:1px solid var(--border); box-shadow:0 1px 4px rgba(0,0,0,0.05); }
+    .filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:0.75rem; margin-bottom:0.85rem; }
+    .filters label, .admin-form label, .submit-box label, .pace-box label { display:block; font-size:0.78rem; font-weight:600; color:var(--muted); margin-bottom:0.25rem; }
+    input[type="text"], input[type="number"], select { width:100%; padding:0.52rem 0.7rem; border:1px solid var(--border); border-radius:8px; font-size:0.88rem; background:#fff; }
+    .filter-extras { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem; padding:0.55rem 0.8rem; background:#f9fafb; border-radius:8px; border:1px solid var(--border); font-size:0.83rem; }
+    .checkbox-label { display:flex; align-items:center; gap:0.45rem; cursor:pointer; font-weight:600; color:#374151; }
+    .course-card { border:1px solid var(--border); border-radius:10px; padding:0.95rem; margin-bottom:0.8rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+    .course-card:hover { border-color:var(--primary); }
+    .badges { display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.35rem; }
+    .badge { font-size:0.73rem; font-weight:600; padding:0.18rem 0.52rem; border-radius:999px; background:#eef2ff; color:#3730a3; }
+    .badge.lab { background:#fef3c7; color:#92400e; } .badge.flex { background:#dcfce7; color:#166534; } .badge.lunch { background:#fce7f3; color:#9d174d; } .badge.campus { background:#f3f4f6; color:#374151; } .badge.commute { background:#e0e7ff; color:#1e40af; }
+    .course-title { font-weight:700; font-size:1.02rem; margin:0 0 0.2rem 0; }
+    .course-meta { font-size:0.83rem; color:var(--muted); }
+    .seat-box { text-align:right; min-width:150px; }
+    .seat-count { font-weight:700; font-size:0.88rem; margin-bottom:0.4rem; }
+    .seat-open { color:var(--green); } .seat-low { color:var(--amber); } .seat-full { color:var(--red); }
+    button { background:var(--primary); color:#fff; border:none; padding:0.48rem 0.85rem; border-radius:8px; font-weight:600; cursor:pointer; font-size:0.84rem; }
+    button:hover:not(:disabled) { background:var(--primary-dark); }
+    button:disabled { background:#9ca3af; cursor:not-allowed; }
+    button.drop { background:#ef4444; padding:0.32rem 0.6rem; font-size:0.76rem; }
+    button.reset { background:#4b5563; font-size:0.76rem; padding:0.38rem 0.7rem; }
+    button.print-btn { background:#1d4ed8; font-size:0.76rem; padding:0.38rem 0.7rem; }
+    button.csv-btn { background:#15803d; font-size:0.82rem; padding:0.5rem 0.9rem; }
+    button.admin-toggle { background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.4); }
+    button.admin-toggle.active { background:#fbbf24; color:#1f2937; border-color:#fbbf24; }
+    .pace-box { background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:0.65rem 0.75rem; margin-bottom:0.75rem; }
+    .load-meter { display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.75rem; font-size:0.76rem; font-weight:700; }
+    .load-pill { background:#f3f4f6; border:1px solid var(--border); padding:0.28rem 0.55rem; border-radius:6px; color:#374151; }
+    .grad-box { background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:0.75rem; margin-bottom:0.85rem; }
+    .grad-title { font-size:0.8rem; font-weight:700; margin-bottom:0.35rem; display:flex; justify-content:space-between; }
+    .grad-note { font-size:0.72rem; color:var(--muted); margin-bottom:0.5rem; }
+    .grad-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.35rem; font-size:0.75rem; }
+    .grad-item { padding:0.28rem 0.5rem; border-radius:5px; background:#fee2e2; color:#991b1b; font-weight:600; }
+    .grad-item.done { background:#dcfce7; color:#166534; }
+    .grad-item.info { background:#eef2ff; color:#3730a3; }
+    .submit-box { background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:0.75rem; margin-top:0.9rem; }
+    .submit-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.55rem; }
+    .my-item { border-left:4px solid var(--primary); background:#f9fafb; padding:0.65rem 0.8rem; border-radius:6px; margin-bottom:0.6rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; }
+    .alert { background:#fee2e2; color:#991b1b; padding:0.65rem 0.85rem; border-radius:8px; font-size:0.84rem; margin-bottom:0.85rem; display:none; }
+    .success { background:#dcfce7; color:#166534; padding:0.65rem 0.85rem; border-radius:8px; font-size:0.84rem; margin-top:0.6rem; display:none; font-weight:600; }
+    #adminPanel { display:none; border:2px solid #f59e0b; background:#fffbeb; }
+    .admin-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:0.7rem; align-items:end; }
+    .admin-controls { margin-top:0.45rem; display:flex; justify-content:flex-end; gap:0.3rem; }
+    .mini-btn { padding:0.24rem 0.48rem; font-size:0.74rem; background:#374151; }
+    .sub-card { background:#fff; border:1px solid #fcd34d; border-radius:8px; padding:0.65rem 0.8rem; margin-top:0.5rem; font-size:0.82rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; }
+    .week-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:0.85rem; margin-top:1rem; }
+    @media (max-width:900px) { .week-grid { grid-template-columns:1fr; } }
+    .day-col { background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:0.75rem; min-height:230px; }
+    .day-col h3 { margin:0 0 0.65rem 0; font-size:0.95rem; padding-bottom:0.45rem; border-bottom:2px solid var(--primary); display:flex; justify-content:space-between; }
+    .day-col.friday h3 { border-bottom-color:var(--green); }
+    .grid-card { background:#fff; border:1px solid var(--border); border-left:4px solid #3730a3; border-radius:6px; padding:0.55rem 0.65rem; margin-bottom:0.55rem; font-size:0.82rem; }
+    .grid-card.Lab { border-left-color:#d97706; } .grid-card.Lunch { border-left-color:#db2777; } .grid-card.Flex { border-left-color:#15803d; }
+    .grid-time { font-weight:700; color:var(--muted); font-size:0.74rem; }
+    .grid-title { font-weight:700; margin:0.15rem 0; }
+    @media print { .filters,.filter-extras,#courseList,#adminPanel,.submit-box,.pace-box,button,.header-actions { display:none!important; } .container { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Brandon High School — Course Searcher & PowerSchool Pre-Scheduler</h1>
+      <p>4-Slot Multi-Section Catalog • 30-Min Off-Campus Commute Guard • 2–4 Blocks/Day • PowerSchool Quick Import</p>
+    </div>
+    <div class="header-actions">
+      <button id="adminToggleBtn" class="admin-toggle" onclick="toggleAdmin()">🔒 Principal / Counselor Admin: LOCKED</button>
+    </div>
+  </header>
+
+  <div class="full-width" style="margin-top:1.5rem;">
+    <div id="adminPanel" class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+        <h2 style="margin:0; font-size:1.1rem; color:#92400e;">🔓 Principal / Counselor Admin — Master Schedule & PowerSchool Quick Import</h2>
+        <button class="csv-btn" onclick="exportPowerSchoolCSV()">⬇ Download PowerSchool Quick Import (.csv)</button>
+      </div>
+      <div class="admin-form">
+        <div><label>Course Code</label><input type="text" id="newCode" placeholder="e.g. CUL 201" /></div>
+        <div><label>Course Name</label><input type="text" id="newName" placeholder="e.g. Culinary Arts II" /></div>
+        <div><label>Department</label><input type="text" id="newSubject" placeholder="e.g. BHS Career Academies" /></div>
+        <div><label>MDE Diploma Tag</label><select id="newGradReq"><option value="Elective">Elective (4.0 Req)</option><option value="English">English (4.0 Req)</option><option value="Math">Math (4.0 Req)</option><option value="Science">Science (4.0 Req)</option><option value="Social Studies">Social Studies (4.0 Req)</option><option value="Health/PE">Health / PE (1.0 Req)</option><option value="Fine Art">Fine Art (1.0 Req)</option><option value="Tech/CS">Tech / CS (1.0 Req)</option><option value="CCR">College & Career (1.0 Req)</option><option value="None">Non-Credit (Lunch/Flex)</option></select></div>
+        <div><label>Type</label><select id="newType"><option>Lecture</option><option>Lab</option><option>Flex</option><option>Lunch</option></select></div>
+        <div><label>Campus</label><select id="newCampus"><option>BHS Main</option><option>Pearl-Rankin Vo-Tech</option><option>Hinds CC Dual-Credit</option></select></div>
+        <div><label>Days</label><select id="newDays"><option value="MW">MW</option><option value="TR">TR</option><option value="F">F</option><option value="MTWRF">MTWRF</option></select></div>
+        <div><label>Time Frame</label><select id="newTimeSlot"><option value="Early">Early</option><option value="Morning">Morning</option><option value="Midday">Midday</option><option value="Afternoon">Afternoon</option></select></div>
+        <div><label>Exact Bell Time</label><input type="text" id="newTimeText" placeholder="10:00 AM – 11:20 AM" /></div>
+        <div><label>Teacher (3/4 Blocks)</label><input type="text" id="newTeacher" placeholder="BHS Faculty" /></div>
+        <div><label>Max Seats</label><input type="number" id="newCapacity" value="28" min="1" max="600" /></div>
+        <div><button onclick="addNewCourse()" style="width:100%; background:#b45309;">+ Add Section</button></div>
+      </div>
+      <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid #fcd34d;">
+        <strong style="font-size:0.88rem; color:#92400e;">Counselor Approval Queue (<span id="subCount">0</span> Student Submissions Ready for PowerSchool Import)</strong>
+        <div id="submissionList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="panel">
+      <div class="filters">
+        <div><label>Search Course or Code</label><input type="text" id="searchInput" placeholder="Hinds, NJROTC, Forensics..." /></div>
+        <div><label>Department / Subject</label><select id="subjectFilter"></select></div>
+        <div><label>Campus</label><select id="campusFilter"><option value="ALL">All Campuses</option><option value="BHS Main">BHS Main</option><option value="Pearl-Rankin Vo-Tech">Pearl-Rankin Vo-Tech</option><option value="Hinds CC Dual-Credit">Hinds CC Dual-Credit</option></select></div>
+        <div><label>Days</label><select id="dayFilter"><option value="ALL">All Days</option><option value="MW">MW (Lecture)</option><option value="TR">TR (Lab)</option><option value="F">F (Fun Friday)</option><option value="MTWRF">Daily (Lunch)</option></select></div>
+        <div><label>Time Frame</label><select id="timeFilter"><option value="ALL">All Times</option><option value="Early">Early (8:00–9:50 AM)</option><option value="Morning">Mid-Morning (10:00–11:35 AM)</option><option value="Midday">Midday + Lunch</option><option value="Afternoon">Afternoon (2:15–3:40 PM)</option></select></div>
+      </div>
+      <div class="filter-extras">
+        <span>Showing <strong id="matchCount">0</strong> sections (all 4 time slots covered + 30m off-campus travel guard)</span>
+        <label class="checkbox-label"><input type="checkbox" id="hideEarlyCheckbox" /> Hide Early (8:00/8:25 AM) Blocks</label>
+      </div>
+      <div id="courseList"></div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.75rem; flex-wrap:wrap;">
+        <h2 style="margin:0; font-size:1.2rem;">My Selected Schedule</h2>
+        <div style="display:flex; gap:0.4rem;">
+          <button class="print-btn" onclick="window.print()">Print</button>
+          <button class="reset" onclick="resetDemo()">Reset</button>
+        </div>
+      </div>
+
+      <div class="pace-box">
+        <label for="blockCapSelect" style="color:#92400e;">Choose Your Daily Block Pace (2 to 4 Classes/Day)</label>
+        <select id="blockCapSelect" onchange="changeBlockCap()">
+          <option value="2">2 Blocks / Day — Light Senior / Half-Day Pace (4.0 Credits/Yr)</option>
+          <option value="3" selected>3 Blocks / Day — Balanced Late-Start Pace (6.0 Credits/Yr • 24 Cr in 4 Yrs)</option>
+          <option value="4">4 Blocks / Day — Full Accelerated Pace (8.0 Credits/Yr • 26–28 Cr Endorsements)</option>
+        </select>
+      </div>
+
+      <div id="loadMeter" class="load-meter"></div>
+      <div id="gradChecklist" class="grad-box"></div>
+      <div id="alertBox" class="alert"></div>
+      <div id="mySchedule"></div>
+
+      <div class="submit-box">
+        <div style="font-weight:700; font-size:0.86rem; color:#1e40af; margin-bottom:0.45rem;">Send Verified Schedule to Counselor</div>
+        <div class="submit-grid">
+          <div><label>Student Full Name</label><input type="text" id="stuName" placeholder="e.g. Jordan Taylor" /></div>
+          <div><label>PowerSchool ID #</label><input type="text" id="stuId" placeholder="e.g. 20270412" /></div>
+        </div>
+        <button onclick="submitToCounselor()" style="width:100%; background:#1d4ed8;">Submit Schedule for PowerSchool Import</button>
+        <div id="submitSuccess" class="success"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-width">
+    <div class="panel">
+      <h2 style="margin:0; font-size:1.2rem;">Visual 5-Day Weekly Timetable Grid (Monday – Fun Friday)</h2>
+      <div id="weekGrid" class="week-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSCODE = "BHS2027";
+    const OFF_CAMPUS_BUFFER_MINS = 30;
+
+    // Every core subject spans all 4 time slots across department teachers (each teacher teaches 3 of 4 blocks + 1 planning block)
+    const bhsMasterTemplates = [
+      // ENGLISH (4.0 Credits Required)
+      ["ENG 101","English Language Arts","English","English I","Lecture","BHS Main","MW","English Dept",28,[0,1,2,3]],
+      ["ENG 201","English Language Arts","English","English II","Lecture","BHS Main","MW","English Dept",28,[0,1,2,3]],
+      ["ENG 301","English Language Arts","English","English III","Lecture","BHS Main","MW","English Dept",28,[0,1,2,3]],
+      ["ENG 400","English Language Arts","English","English IV / College Literacy","Lecture","BHS Main","MW","English Dept",28,[0,1,2,3]],
+      ["ENG 401","Dual-Credit / AP","English","AP English Language & Literature","Lecture","BHS Main","MW","AP English",24,[1,2,3]],
+      // MATHEMATICS (4.0 Credits Required)
+      ["MAT 101","Mathematics","Math","Algebra I","Lecture","BHS Main","MW","Math Dept",28,[0,1,2,3]],
+      ["MAT 105","Mathematics","Math","Geometry","Lecture","BHS Main","MW","Math Dept",28,[0,1,2,3]],
+      ["MAT 202","Mathematics","Math","Algebra II","Lecture","BHS Main","MW","Math Dept",28,[0,1,2,3]],
+      ["MAT 301","Mathematics","Math","Advanced Math Plus / SREB Math Ready","Lecture","BHS Main","MW","Math Dept",28,[1,2,3]],
+      ["MAT 401","Dual-Credit / AP","Math","AP Precalculus & AP Statistics","Lecture","BHS Main","MW","AP Math",24,[1,2,3]],
+      ["MAT 405","Dual-Credit / AP","Math","AP Calculus AB","Lecture","BHS Main","MW","AP Math",22,[0,2,3]],
+      // SCIENCE (4.0 Credits Required — Extended TR Labs)
+      ["SCI 205","Science","Science","Biology I (Extended Lab)","Lab","BHS Main","TR","Science Dept",24,[0,1,2,3]],
+      ["SCI 301","Science","Science","Chemistry I (Extended Lab)","Lab","BHS Main","TR","Science Dept",24,[0,1,2,3]],
+      ["SCI 310","Science","Science","Physics & Physical Science Lab","Lab","BHS Main","TR","Science Dept",22,[0,1,2,3]],
+      ["SCI 320","Science","Science","Human Anatomy & Physiology Lab","Lab","BHS Main","TR","Science Dept",24,[1,2,3]],
+      ["SCI 330","Science","Science","Forensic Science & Genetics Lab","Lab","BHS Main","TR","Science Dept",24,[1,2,3]],
+      ["SCI 340","Science","Science","Zoology I & II / Microbiology Lab","Lab","BHS Main","TR","Science Dept",24,[0,2,3]],
+      ["SCI 401","Dual-Credit / AP","Science","AP Biology / AP Chemistry Lab","Lab","BHS Main","TR","AP Science",22,[1,2,3]],
+      // SOCIAL STUDIES (4.0 Credits Required)
+      ["HIS 101","Social Studies","Social Studies","World History","Lecture","BHS Main","MW","History Dept",28,[0,1,2,3]],
+      ["HIS 210","Social Studies","Social Studies","U.S. History","Lecture","BHS Main","MW","History Dept",28,[0,1,2,3]],
+      ["HIS 305","Social Studies","Social Studies","U.S. Government & Economics","Lecture","BHS Main","MW","History Dept",28,[0,1,2,3]],
+      ["HIS 320","Social Studies","Social Studies","Psychology & Sociology","Lecture","BHS Main","MW","History Dept",28,[1,2,3]],
+      ["HIS 410","Dual-Credit / AP","Social Studies","AP African American Studies / AP Gov","Lecture","BHS Main","MW","AP History",25,[1,2,3]],
+      // TECH / COMPUTER SCIENCE (1.0 MDE Credit Required)
+      ["CSC 101","Computer Science & Tech","Tech/CS","Exploring Computer Science & Coding Lab","Lab","BHS Main","TR","CS Dept",24,[0,1,2,3]],
+      ["CSC 201","Computer Science & Tech","Tech/CS","AP Computer Science Principles & AP CSA","Lab","BHS Main","TR","AP CS",24,[1,2,3]],
+      ["CSC 305","Computer Science & Tech","Tech/CS","AP Cybersecurity & Networking Lab","Lab","BHS Main","TR","CS Dept",24,[1,2,3]],
+      // HEALTH / PE & NJROTC (1.0 MDE Credit Required)
+      ["PED 101","Health, PE & Athletics","Health/PE","Contemporary Health & Physical Education","Lecture","BHS Main","MW","Health / Gym",35,[0,1,2,3]],
+      ["PED 201","Health, PE & Athletics","Health/PE","Varsity & Junior Varsity Athletics","Lab","BHS Main","TR","Athletics / Field",45,[1,2,3]],
+      ["ROT 101","NJROTC","Health/PE","NJROTC Naval Science I (Fulfills Health/PE)","Lab","BHS Main","TR","NJROTC Staff",30,[0,1,2,3]],
+      ["ROT 201","NJROTC","Elective","NJROTC Naval Science II (Maritime History)","Lab","BHS Main","TR","NJROTC Staff",30,[1,2,3]],
+      ["ROT 301","NJROTC","Elective","NJROTC Naval Science III (Naval Knowledge)","Lab","BHS Main","TR","NJROTC Staff",28,[0,2,3]],
+      ["ROT 401","NJROTC","Elective","NJROTC Naval Science IV (Command & Ethics)","Lab","BHS Main","TR","NJROTC Staff",25,[1,2,3]],
+      // FINE & PERFORMING ARTS (1.0 MDE Credit Required)
+      ["ART 101","Fine & Performing Arts","Fine Art","Visual Art I, II & AP Studio Art","Lab","BHS Main","TR","Arts Wing",22,[0,1,2,3]],
+      ["ART 105","Fine & Performing Arts","Fine Art","Theatre Arts & Stagecraft Lab","Lab","BHS Main","TR","Theatre Wing",25,[1,2,3]],
+      ["ART 110","Fine & Performing Arts","Fine Art","Symphonic Band & Marching Lab","Lab","BHS Main","TR","Band Hall",60,[0,2,3]],
+      ["ART 115","Fine & Performing Arts","Fine Art","BHS Show Choir & Choral Music","Lab","BHS Main","TR","Choral Hall",45,[1,2,3]],
+      // COLLEGE & CAREER READINESS (1.0 MDE Credit Required)
+      ["CCR 101","College Life & ACT Prep","CCR","College & Career Readiness (MDE Required)","Lecture","BHS Main","MW","College Prep",28,[0,1,2,3]],
+      ["COL 101","College Life & ACT Prep","CCR","ACT Preparation & College Readiness","Lecture","BHS Main","MW","College Prep",25,[1,2,3]],
+      // ELECTIVES & CAREER PATHWAYS
+      ["BUS 101","Business & Finance","Elective","Business, Marketing & Personal Finance","Lecture","BHS Main","MW","Business Dept",28,[1,2,3]],
+      ["BUS 205","Business & Finance","Elective","Entrepreneurship & Accounting","Lecture","BHS Main","MW","Business Dept",28,[0,2,3]],
+      ["ACA 110","BHS Career Academies","Elective","Culinary Arts Academy Lab (I & II)","Lab","BHS Main","TR","Culinary Wing",20,[1,2,3]],
+      ["ACA 120","BHS Career Academies","Elective","Agricultural & Natural Resources Lab","Lab","BHS Main","TR","Ag Shop",24,[0,1,3]],
+      ["ACA 130","BHS Career Academies","Elective","Health Science & Sports Medicine Lab","Lab","BHS Main","TR","Health Wing",24,[1,2,3]],
+      ["ACA 140","BHS Career Academies","Elective","Law & Public Safety Academy Lab","Lab","BHS Main","TR","Safety Wing",24,[1,2,3]],
+      ["ACA 150","BHS Career Academies","Elective","Educator Preparation Academy","Lecture","BHS Main","MW","Ed Wing",24,[1,2,3]],
+      ["WLA 101","World Languages","Elective","Spanish I & II","Lecture","BHS Main","MW","Languages",28,[0,1,2,3]],
+      ["WLA 110","World Languages","Elective","French I & II","Lecture","BHS Main","MW","Languages",26,[1,2,3]],
+      ["COL 401","Dual-Credit / AP","Elective","AP Seminar & AP Research Capstone","Lab","BHS Main","TR","AP Capstone",22,[1,2,3]]
+    ];
+
+    const mwBlocks = [
+      { code:"SEC-01", slot:"Early", time:"8:25 AM – 9:45 AM", label:"Early Block" },
+      { code:"SEC-02", slot:"Morning", time:"10:00 AM – 11:20 AM", label:"Mid-Morning" },
+      { code:"SEC-03", slot:"Midday", time:"12:25 PM – 1:45 PM", label:"Post-Lunch" },
+      { code:"SEC-04", slot:"Afternoon", time:"2:15 PM – 3:35 PM", label:"Afternoon" }
+    ];
+    const trBlocks = [
+      { code:"SEC-01", slot:"Early", time:"8:25 AM – 9:50 AM", label:"Early Lab" },
+      { code:"SEC-02", slot:"Morning", time:"10:00 AM – 11:35 AM", label:"Mid-Morning Lab" },
+      { code:"SEC-03", slot:"Midday", time:"12:25 PM – 2:00 PM", label:"Post-Lunch Lab" },
+      { code:"SEC-04", slot:"Afternoon", time:"2:15 PM – 3:40 PM", label:"Afternoon Lab" }
+    ];
+
+    function buildDefaultCourses() {
+      const list = [];
+      bhsMasterTemplates.forEach(([code, subject, gradReq, name, type, campus, days, teacher, cap, blockIndexes]) => {
+        const blocks = days === "MW" ? mwBlocks : trBlocks;
+        blockIndexes.forEach((bIdx, i) => {
+          const b = blocks[bIdx];
+          const enrolled = Math.min(cap - 2, Math.max(8, Math.floor(cap * 0.65) + i));
+          list.push({
+            id: `${code.replace(/\s+/g,"")}-${b.code}`,
+            code, section: b.code, subject, gradReq,
+            name: `${name} (${b.label})`,
+            type, campus, days, timeSlot: b.slot, timeText: b.time,
+            teacher: `${teacher} (3/4 Blocks)`, enrolled, capacity: cap
+          });
+        });
+      });
+
+      // Real Hinds CC Rankin Campus Dual-Credit Commuter Blocks (8:00 AM & 9:30 AM — leaves 55 mins to drive back to BHS!)
+      list.push(
+        { id:"ENG1113-KA1", code:"ENG 1113", section:"KA1", subject:"Dual-Credit / AP", gradReq:"English", name:"English Comp I (Hinds Rankin Early Commuter)", type:"Lecture", campus:"Hinds CC Dual-Credit", days:"MW", timeSlot:"Early", timeText:"8:00 AM – 9:15 AM", teacher:"Hinds Rankin Campus", enrolled:16, capacity:25 },
+        { id:"ENG1113-KA2", code:"ENG 1113", section:"KA2", subject:"Dual-Credit / AP", gradReq:"English", name:"English Comp I (Hinds Rankin 9:30 AM Commuter)", type:"Lecture", campus:"Hinds CC Dual-Credit", days:"MW", timeSlot:"Early", timeText:"9:30 AM – 10:45 AM", teacher:"Hinds Rankin Campus", enrolled:18, capacity:25 },
+        { id:"HIS1113-KA1", code:"HIS 1113", section:"KA1", subject:"Dual-Credit / AP", gradReq:"Social Studies", name:"Western Civilization I (Hinds Rankin 9:30 AM)", type:"Lecture", campus:"Hinds CC Dual-Credit", days:"MW", timeSlot:"Early", timeText:"9:30 AM – 10:45 AM", teacher:"Hinds Rankin Campus", enrolled:17, capacity:25 },
+        { id:"LLS1151-KA1", code:"LLS 1151", section:"KA1", subject:"College Life & ACT Prep", gradReq:"CCR", name:"College Life & Learning Skills (Hinds Rankin)", type:"Lecture", campus:"Hinds CC Dual-Credit", days:"TR", timeSlot:"Early", timeText:"9:30 AM – 10:45 AM", teacher:"Hinds Rankin Campus", enrolled:15, capacity:25 },
+        { id:"ACC2213-KA1", code:"ACC 2213", section:"KA1", subject:"Business & Finance", gradReq:"Elective", name:"Principles of Accounting I (Hinds Rankin)", type:"Lecture", campus:"Hinds CC Dual-Credit", days:"TR", timeSlot:"Early", timeText:"8:00 AM – 9:15 AM", teacher:"Hinds Rankin Campus", enrolled:14, capacity:24 },
+        // Pearl-Rankin Vo-Tech Commuter Blocks (Morning 8:25–11:15 AM or Afternoon 12:55–3:40 PM with 30+ min travel gap!)
+        { id:"VOT301-AM", code:"VOT 301", section:"AM1", subject:"Pearl-Rankin Vo-Tech", gradReq:"Elective", name:"Engineering & Robotics (Vo-Tech Morning Commuter)", type:"Lab", campus:"Pearl-Rankin Vo-Tech", days:"TR", timeSlot:"Early", timeText:"8:25 AM – 11:05 AM", teacher:"Vo-Tech Campus", enrolled:14, capacity:20 },
+        { id:"VOT301-PM", code:"VOT 301", section:"PM1", subject:"Pearl-Rankin Vo-Tech", gradReq:"Elective", name:"Engineering & Robotics (Vo-Tech Afternoon Commuter)", type:"Lab", campus:"Pearl-Rankin Vo-Tech", days:"TR", timeSlot:"Afternoon", timeText:"12:55 PM – 3:40 PM", teacher:"Vo-Tech Campus", enrolled:15, capacity:20 },
+        { id:"VOT310-AM", code:"VOT 310", section:"AM1", subject:"Pearl-Rankin Vo-Tech", gradReq:"Elective", name:"Healthcare & Clinical Services (Vo-Tech Morning)", type:"Lab", campus:"Pearl-Rankin Vo-Tech", days:"TR", timeSlot:"Early", timeText:"8:25 AM – 11:05 AM", teacher:"Vo-Tech Campus", enrolled:18, capacity:20 },
+        { id:"VOT320-PM", code:"VOT 320", section:"PM1", subject:"Pearl-Rankin Vo-Tech", gradReq:"Elective", name:"Automotive & Diesel Tech (Vo-Tech Afternoon)", type:"Lab", campus:"Pearl-Rankin Vo-Tech", days:"TR", timeSlot:"Afternoon", timeText:"12:55 PM – 3:40 PM", teacher:"Vo-Tech Campus", enrolled:15, capacity:18 },
+        // Open 40-Minute Lunch Waves
+        { id:"LUNCH-W1", code:"LUNCH 1", section:"W1", subject:"Open 40-Min Lunch", gradReq:"None", name:"Open Cafeteria Lunch — Wave 1 (40m)", type:"Lunch", campus:"BHS Main", days:"MTWRF", timeSlot:"Midday", timeText:"11:40 AM – 12:20 PM", teacher:"Cafeteria / Overhang", enrolled:412, capacity:500 },
+        { id:"LUNCH-W2", code:"LUNCH 2", section:"W2", subject:"Open 40-Min Lunch", gradReq:"None", name:"Open Cafeteria Lunch — Wave 2 (40m)", type:"Lunch", campus:"BHS Main", days:"MTWRF", timeSlot:"Midday", timeText:"12:35 PM – 1:15 PM", teacher:"Cafeteria / Overhang", enrolled:488, capacity:500 },
+        { id:"LUNCH-W3", code:"LUNCH 3", section:"W3", subject:"Open 40-Min Lunch", gradReq:"None", name:"Open Cafeteria Lunch — Wave 3 (40m)", type:"Lunch", campus:"BHS Main", days:"MTWRF", timeSlot:"Midday", timeText:"1:20 PM – 2:00 PM", teacher:"Cafeteria / Overhang", enrolled:295, capacity:500 },
+        // Fun Friday Flex Sessions
+        { id:"FF-MATH", code:"FF 101", section:"F1", subject:"Fun Friday Flex", gradReq:"None", name:"Fun Friday: Math & Science Tutoring Lab", type:"Flex", campus:"BHS Main", days:"F", timeSlot:"Morning", timeText:"10:00 AM – 11:30 AM", teacher:"Math/Sci Dept", enrolled:12, capacity:25 },
+        { id:"FF-CS", code:"FF 105", section:"F2", subject:"Fun Friday Flex", gradReq:"None", name:"Fun Friday: Open Coding & Scratch Studio", type:"Flex", campus:"BHS Main", days:"F", timeSlot:"Afternoon", timeText:"2:15 PM – 3:30 PM", teacher:"CS Lab", enrolled:16, capacity:24 },
+        { id:"FF-GYM", code:"FF 110", section:"F3", subject:"Fun Friday Flex", gradReq:"None", name:"Fun Friday: Open Gym & Intramural Sports", type:"Flex", campus:"BHS Main", days:"F", timeSlot:"Midday", timeText:"12:25 PM – 1:50 PM", teacher:"Gymnasium", enrolled:34, capacity:40 },
+        { id:"FF-CLUB", code:"FF 115", section:"F4", subject:"Fun Friday Flex", gradReq:"None", name:"Fun Friday: Art, Music & Board Game Lounge", type:"Flex", campus:"BHS Main", days:"F", timeSlot:"Afternoon", timeText:"2:15 PM – 3:30 PM", teacher:"Commons", enrolled:20, capacity:30 }
+      );
+      return list;
+    }
+
+    const CATALOG_VERSION = "v14_4slot_commute";
+    let savedVersion = localStorage.getItem("bhs_catalog_version");
+    let savedCourses = JSON.parse(localStorage.getItem("bhs_courses"));
+    let courses = (savedVersion === CATALOG_VERSION && savedCourses && savedCourses.length) ? savedCourses : buildDefaultCourses();
+    let myIds = (savedVersion === CATALOG_VERSION) ? (JSON.parse(localStorage.getItem("bhs_my_ids")) || []) : [];
+    let submissions = (savedVersion === CATALOG_VERSION) ? (JSON.parse(localStorage.getItem("bhs_submissions")) || []) : [];
+    let maxClassesPerDay = (savedVersion === CATALOG_VERSION) ? (parseInt(localStorage.getItem("bhs_block_cap"), 10) || 3) : 3;
+    let adminMode = false;
+
+    function parseRange(timeText) {
+      const parts = timeText.split(/[–-]/);
+      const parseSingle = (str) => {
+        if (!str) return null;
+        const m = str.match(/(\d+):(\d+)\s*(AM|PM)/i);
+        if (!m) return null;
+        let h = parseInt(m[1], 10), mins = parseInt(m[2], 10), p = m[3].toUpperCase();
+        if (p === "PM" && h !== 12) h += 12;
+        if (p === "AM" && h === 12) h = 0;
+        return h * 60 + mins;
+      };
+      const start = parseSingle(parts[0]);
+      return { start, end: parseSingle(parts[1]) || (start !== null ? start + 60 : null) };
+    }
+
+    function daysOverlap(a, b) { return [...a].some(ch => b.includes(ch)); }
+
+    function saveState() {
+      localStorage.setItem("bhs_catalog_version", CATALOG_VERSION);
+      localStorage.setItem("bhs_courses", JSON.stringify(courses));
+      localStorage.setItem("bhs_my_ids", JSON.stringify(myIds));
+      localStorage.setItem("bhs_submissions", JSON.stringify(submissions));
+      localStorage.setItem("bhs_block_cap", String(maxClassesPerDay));
+    }
+
+    function changeBlockCap() {
+      const chosen = parseInt(document.getElementById("blockCapSelect").value, 10);
+      const mine = courses.filter(c => myIds.includes(c.id));
+      for (const d of ["M", "T", "W", "R", "F"]) {
+        const count = mine.filter(c => c.type !== "Lunch" && c.days.includes(d)).length;
+        if (count > chosen) {
+          showAlert(`You currently have ${count} classes on one day. Drop ${count - chosen} class(es) first before lowering your pace to ${chosen} blocks/day.`);
+          document.getElementById("blockCapSelect").value = String(maxClassesPerDay);
+          return;
+        }
+      }
+      maxClassesPerDay = chosen;
+      saveState();
+      render();
+    }
+
+    function syncSubjectDropdown() {
+      const sel = document.getElementById("subjectFilter");
+      const cur = sel.value || "ALL";
+      const subs = [...new Set(courses.map(c => c.subject).filter(Boolean))];
+      sel.innerHTML = `<option value="ALL">All Departments (${subs.length})</option>` + subs.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (subs.includes(cur) || cur === "ALL") sel.value = cur;
+    }
+
+    function toggleAdmin() {
+      if (!adminMode) {
+        const entered = prompt("Enter Principal / Counselor Passcode (Demo: BHS2027):");
+        if (entered !== ADMIN_PASSCODE) {
+          if (entered !== null) showAlert("Incorrect Admin Passcode.");
+          return;
+        }
+        adminMode = true;
+      } else { adminMode = false; }
+      document.getElementById("adminPanel").style.display = adminMode ? "block" : "none";
+      const btn = document.getElementById("adminToggleBtn");
+      btn.textContent = adminMode ? "🔓 Principal / Counselor Admin: UNLOCKED" : "🔒 Principal / Counselor Admin: LOCKED";
+      btn.classList.toggle("active", adminMode);
+      render();
+    }
+
+    function adjustCap(id, delta) {
+      const t = courses.find(c => c.id === id);
+      if (t) { t.capacity = Math.max(t.enrolled, t.capacity + delta); saveState(); render(); }
+    }
+
+    function editBellTime(id) {
+      const t = courses.find(c => c.id === id);
+      if (!t) return;
+      const u = prompt(`Edit bell time for ${t.name}:`, t.timeText);
+      if (u && u.trim()) { t.timeText = u.trim(); saveState(); render(); }
+    }
+
+    function addNewCourse() {
+      const code = document.getElementById("newCode").value.trim();
+      const name = document.getElementById("newName").value.trim();
+      if (!code || !name) return alert("Enter Course Code and Name.");
+      const subject = document.getElementById("newSubject").value.trim() || "General Electives";
+      const gradReq = document.getElementById("newGradReq").value;
+      const type = document.getElementById("newType").value;
+      courses.unshift({
+        id: "CUSTOM-" + Date.now(), code, section: "SEC-NEW", subject, gradReq, name, type,
+        campus: document.getElementById("newCampus").value,
+        days: document.getElementById("newDays").value,
+        timeSlot: document.getElementById("newTimeSlot").value,
+        timeText: document.getElementById("newTimeText").value.trim() || "10:00 AM – 11:20 AM",
+        teacher: document.getElementById("newTeacher").value.trim() || "BHS Faculty",
+        enrolled: 0, capacity: parseInt(document.getElementById("newCapacity").value, 10) || 28
+      });
+      ["newCode","newName","newSubject","newTimeText","newTeacher"].forEach(id => document.getElementById(id).value = "");
+      saveState(); render();
+    }
+
+    function showAlert(msg) {
+      const box = document.getElementById("alertBox");
+      box.textContent = msg; box.style.display = "block";
+      setTimeout(() => { box.style.display = "none"; }, 6000);
+    }
+
+    function registerCourse(id) {
+      const t = courses.find(c => c.id === id);
+      if (!t || myIds.includes(id) || t.enrolled >= t.capacity) return;
+      const mine = courses.filter(c => myIds.includes(c.id));
+      if (t.type === "Lunch" && mine.some(c => c.type === "Lunch")) return showAlert("Drop your current lunch slot first to switch.");
+      if (t.type !== "Lunch" && mine.some(c => c.code === t.code)) {
+        return showAlert(`Duplicate Course: You already registered for another section of ${t.code}. Drop it first to switch times.`);
+      }
+      if (t.type !== "Lunch") {
+        for (const ch of t.days) {
+          if (mine.filter(c => c.type !== "Lunch" && c.days.includes(ch)).length >= maxClassesPerDay) {
+            return showAlert(`Daily Pace Limit (${maxClassesPerDay} blocks/day) reached. Switch your Daily Block Pace selector above to add more.`);
+          }
+        }
+      }
+      const rA = parseRange(t.timeText);
+      const conflict = mine.find(c => {
+        if (!daysOverlap(t.days, c.days)) return false;
+        const rB = parseRange(c.timeText);
+        return rA.start !== null && rB.start !== null && rA.start < rB.end && rB.start < rA.end;
+      });
+      if (conflict) return showAlert(`Time Overlap with "${conflict.name}" (${conflict.timeText}).`);
+
+      // 30-Minute Off-Campus Travel Buffer Check (Hinds CC / Vo-Tech <-> BHS Main)
+      const commuteClash = mine.find(c => {
+        if (!daysOverlap(t.days, c.days)) return false;
+        if (t.campus === c.campus) return false;
+        const rB = parseRange(c.timeText);
+        if (rA.start === null || rB.start === null) return false;
+        const gap = rA.start >= rB.end ? (rA.start - rB.end) : (rB.start - rA.end);
+        return gap < OFF_CAMPUS_BUFFER_MINS;
+      });
+      if (commuteClash) {
+        return showAlert(`Commute Buffer Alert: Switching between ${t.campus} and ${commuteClash.campus} requires at least ${OFF_CAMPUS_BUFFER_MINS} mins of travel time (you only had a short gap before/after "${commuteClash.name}"). Pick a later lunch wave or block!`);
+      }
+
+      t.enrolled += 1; myIds.push(id); saveState(); render();
+    }
+
+    function dropCourse(id) {
+      const t = courses.find(c => c.id === id);
+      if (t && myIds.includes(id)) { t.enrolled = Math.max(0, t.enrolled - 1); myIds = myIds.filter(x => x !== id); saveState(); render(); }
+    }
+
+    function resetDemo() { courses = buildDefaultCourses(); myIds = []; saveState(); render(); }
+
+    function submitToCounselor() {
+      const name = document.getElementById("stuName").value.trim();
+      const stuId = document.getElementById("stuId").value.trim();
+      const mine = courses.filter(c => myIds.includes(c.id));
+      if (!name || !stuId) return showAlert("Please enter your Full Name and PowerSchool Student ID # before submitting.");
+      if (!mine.length) return showAlert("Add at least one block to your schedule before submitting.");
+
+      submissions = submissions.filter(s => s.stuId !== stuId);
+      submissions.unshift({
+        stuName: name, stuId,
+        pace: `${maxClassesPerDay} Blocks/Day`,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        blocks: mine.map(c => ({ code: c.code, section: c.section || "SEC-01", name: c.name, days: c.days, timeText: c.timeText }))
+      });
+      saveState();
+      render();
+      const okBox = document.getElementById("submitSuccess");
+      okBox.textContent = `✓ Submitted ${mine.length} blocks (${maxClassesPerDay}-block pace) for ${name} (ID: ${stuId})!`;
+      okBox.style.display = "block";
+      setTimeout(() => { okBox.style.display = "none"; }, 6000);
+    }
+
+    function exportPowerSchoolCSV() {
+      if (!submissions.length) return alert("No student schedules submitted yet! Have a student submit their schedule first.");
+      const rows = [["Student_Number","Student_Name","Daily_Pace","Course_Number","Section_Number","Course_Name","Days","Bell_Time","TermID"]];
+      submissions.forEach(s => {
+        s.blocks.forEach(b => {
+          rows.push([s.stuId, `"${s.stuName}"`, `"${s.pace || "3 Blocks/Day"}"`, `"${b.code}"`, `"${b.section}"`, `"${b.name}"`, b.days, `"${b.timeText}"`, "3600"]);
+        });
+      });
+      const csvContent = "data:text/csv;charset=utf-8," + rows.map(r => r.join(",")).join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", "BHS_PowerSchool_Quick_Import.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function renderGradChecklist(mine) {
+      const creds = mine.filter(c => c.type === "Lecture" || c.type === "Lab");
+      const targetCredits = maxClassesPerDay * 2;
+      const coreList = ["English", "Math", "Science", "Social Studies"];
+      const foundList = ["Health/PE", "Fine Art", "Tech/CS", "CCR"];
+      const elecCount = creds.filter(c => c.gradReq === "Elective").length;
+
+      document.getElementById("gradChecklist").innerHTML = `
+        <div class="grad-title">
+          <span>MDE 24-Credit Diploma Progress</span>
+          <span style="color:#1e40af;">${creds.length}.0 / ${targetCredits}.0 Yr Target</span>
+        </div>
+        <div class="grad-note">4-Yr MDE Req: 4 Eng, 4 Math, 4 Sci, 4 Soc, 1 Health/PE, 1 Art, 1 Tech/CS, 1 CCR, 4 Electives</div>
+        <div class="grad-grid">
+          ${coreList.map(r => { const ok = creds.some(c => c.gradReq === r); return `<div class="grad-item ${ok?"done":""}">${ok?"✓":"○"} ${r} (4 Cr/4yr)</div>`; }).join("")}
+          ${foundList.map(r => { const ok = creds.some(c => c.gradReq === r); return `<div class="grad-item ${ok?"done":"info"}">${ok?"✓":"+"} ${r} (1 Cr/4yr)</div>`; }).join("")}
+          <div class="grad-item ${elecCount>0?"done":"info"}">${elecCount>0?"✓":"+"} Electives (${elecCount}.0 Cr)</div>
+          <div class="grad-item ${mine.some(c=>c.type==="Lunch")?"done":""}">${mine.some(c=>c.type==="Lunch")?"✓":"○"} Daily 40m Lunch</div>
+        </div>`;
+    }
+
+    function renderWeekGrid(mine) {
+      const cols = [
+        { k:"M", l:"Monday", t:"Lecture" }, { k:"T", l:"Tuesday", t:"Lab" },
+        { k:"W", l:"Wednesday", t:"Lecture" }, { k:"R", l:"Thursday", t:"Lab" },
+        { k:"F", l:"Fun Friday", t:"Flex", f:true }
+      ];
+      document.getElementById("weekGrid").innerHTML = cols.map(d => {
+        const list = mine.filter(c => c.days.includes(d.k)).sort((a,b) => (parseRange(a.timeText).start||9999) - (parseRange(b.timeText).start||9999));
+        const body = list.length ? list.map(c => `<div class="grid-card ${c.type}"><div class="grid-time">${c.timeText}</div><div class="grid-title">${c.name}</div><div style="color:#6b7280;font-size:0.75rem;">${c.campus}</div></div>`).join("") : `<div style="color:#9ca3af;font-size:0.8rem;">Open / Free</div>`;
+        return `<div class="day-col ${d.f?"friday":""}"><h3><span>${d.l}</span><span style="font-size:0.72rem;color:#6b7280;">${d.t}</span></h3>${body}</div>`;
+      }).join("");
+    }
+
+    function render() {
+      document.getElementById("blockCapSelect").value = String(maxClassesPerDay);
+      syncSubjectDropdown();
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const sub = document.getElementById("subjectFilter").value;
+      const cam = document.getElementById("campusFilter").value;
+      const day = document.getElementById("dayFilter").value;
+      const tim = document.getElementById("timeFilter").value;
+      const hideEarly = document.getElementById("hideEarlyCheckbox").checked;
+
+      const filtered = courses.filter(c =>
+        (c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || c.subject.toLowerCase().includes(q)) &&
+        (sub === "ALL" || c.subject === sub) && (cam === "ALL" || c.campus === cam) &&
+        (day === "ALL" || c.days === day) && (tim === "ALL" || c.timeSlot === tim) &&
+        (!hideEarly || (!c.timeText.startsWith("8:25 AM") && !c.timeText.startsWith("8:00 AM")))
+      );
+
+      document.getElementById("matchCount").textContent = filtered.length;
+      document.getElementById("courseList").innerHTML = filtered.length ? filtered.map(c => {
+        const open = c.capacity - c.enrolled, reg = myIds.includes(c.id);
+        const sCls = open === 0 ? "seat-full" : open <= 5 || (c.type === "Lunch" && open <= 25) ? "seat-low" : "seat-open";
+        const tCls = c.type === "Lab" ? "lab" : c.type === "Flex" ? "flex" : c.type === "Lunch" ? "lunch" : "";
+        const reqBadge = c.gradReq && c.gradReq !== "None" ? `<span class="badge campus">MDE: ${c.gradReq}</span>` : "";
+        const comBadge = c.campus !== "BHS Main" ? `<span class="badge commute">30m Travel Buffer</span>` : "";
+        const adm = adminMode ? `<div class="admin-controls"><button class="mini-btn" onclick="editBellTime('${c.id}')">Time</button><button class="mini-btn" onclick="adjustCap('${c.id}',-1)">-1</button><button class="mini-btn" onclick="adjustCap('${c.id}',1)">+1</button></div>` : "";
+        return `<div class="course-card"><div><div class="badges"><span class="badge ${tCls}">${c.type}</span><span class="badge campus">${c.subject}</span>${reqBadge}${comBadge}<span class="badge campus">${c.days}</span></div><div class="course-title">${c.code} (${c.section}): ${c.name}</div><div class="course-meta">${c.timeText} • ${c.campus} • ${c.teacher}</div></div><div class="seat-box"><div class="seat-count ${sCls}">${open===0?"FULL":`${open} of ${c.capacity} open`}</div><button ${reg||open===0?"disabled":""} onclick="registerCourse('${c.id}')">${reg?"Registered ✓":open===0?"Full":"Add Block"}</button>${adm}</div></div>`;
+      }).join("") : "<p style='color:#6b7280;'>No matching classes found.</p>";
+
+      const mine = courses.filter(c => myIds.includes(c.id));
+      document.getElementById("loadMeter").innerHTML = `
+        <span class="load-pill">MW: ${mine.filter(c=>c.type!=="Lunch"&&c.days.includes("M")).length}/${maxClassesPerDay}</span>
+        <span class="load-pill">TR: ${mine.filter(c=>c.type!=="Lunch"&&c.days.includes("T")).length}/${maxClassesPerDay}</span>
+        <span class="load-pill">Fun Friday: ${mine.filter(c=>c.type!=="Lunch"&&c.days.includes("F")).length}/${maxClassesPerDay}</span>`;
+      renderGradChecklist(mine);
+      document.getElementById("mySchedule").innerHTML = mine.length ? mine.map(c => `<div class="my-item"><div><div style="font-weight:700;font-size:0.9rem;">${c.name}</div><div style="font-size:0.8rem;color:#4b5563;">${c.days} • ${c.timeText} (${c.campus})</div></div><button class="drop" onclick="dropCourse('${c.id}')">Drop</button></div>`).join("") : "<p style='color:#6b7280;font-size:0.9rem;'>No blocks selected yet.</p>";
+
+      document.getElementById("subCount").textContent = submissions.length;
+      document.getElementById("submissionList").innerHTML = submissions.length ? submissions.map(s => `
+        <div class="sub-card">
+          <div><strong>${s.stuName}</strong> (ID: ${s.stuId} • ${s.pace || "3 Blocks/Day"}) • ${s.timestamp}<br><span style="color:#4b5563;">${s.blocks.map(b => `${b.code} [${b.section}]`).join(", ")}</span></div>
+          <span class="badge flex">Ready for PowerSchool ✓</span>
+        </div>`).join("") : "<p style='color:#92400e;font-size:0.8rem;margin:0.4rem 0 0 0;'>No student submissions yet. Have a student click 'Submit Schedule for PowerSchool Import' on the right.</p>";
+
+      renderWeekGrid(mine);
+    }
+
+    ["searchInput","subjectFilter","campusFilter","dayFilter","timeFilter","hideEarlyCheckbox"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+    saveState();
+    render();
+  </script>
+</body>
+</html>
